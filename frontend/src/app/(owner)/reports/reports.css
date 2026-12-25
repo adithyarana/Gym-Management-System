@@ -1,0 +1,12 @@
+.reports section {margin:18px 0}
+.reports h2,.reports .download {display:flex;gap:9px;align-items:center}
+.reports h2 {font-size:21px;font-weight:800}
+.reports h3 {font-weight:750;margin-top:15px}
+.reports .download {width:fit-content;background:#e6f3eb;color:#15523e;font-weight:700;border-radius:9px;padding:10px}
+.reports label {margin-top:12px}
+.reports hr {margin:18px 0;border-color:#e0e8e3}
+.preview-scroll {overflow:auto;max-height:340px}
+.preview-scroll table {border-collapse:collapse;font-size:13px;width:100%}
+.preview-scroll :is(th,td) {padding:8px;text-align:left;border-bottom:1px solid #dee7df}
+.preview-scroll th {position:sticky;top:0;background:#edf4ef}
+.preview-scroll .invalid {color:#96351f;min-width:175px}

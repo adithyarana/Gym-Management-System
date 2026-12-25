@@ -1,0 +1,19 @@
+.directory {max-width:900px;margin:0 auto;padding:20px clamp(14px,3vw,32px) 60px;color:#19382f;font-family:'Manrope Variable',sans-serif}
+.directory header,.dir-head,.directory header a,.directory .return,.directory .controls,.directory .toolbar,.directory .row,.directory .cta {display:flex;gap:12px;align-items:center}
+.directory header,.dir-head {justify-content:space-between;flex-wrap:wrap}
+.directory header {padding:15px 20px;background:#123d32;color:white;border-radius:15px}.directory header a{font-size:20px;font-weight:800}.directory header svg{color:#c2ed91}
+.directory .return {margin:24px 0 10px;color:#287958;width:fit-content;font-size:14px}
+.dir-head {margin:14px 0}.directory h1 {font-size:clamp(26px,4vw,38px);font-weight:800;letter-spacing:-.045em;overflow-wrap:anywhere}
+.directory button {font-weight:700;border-radius:8px;padding:8px 12px;color:#236a53;background:#eef5ef}
+.directory .cta {background:#12523f;color:white;justify-content:center;padding:10px 15px}
+.dir-card {background:white;border:1px solid #dee7df;border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 4px 16px #11332109}
+.directory form,.directory dl {display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.directory select {display:block;width:100%;background:white;border:1px solid #ccd8d0;border-radius:10px;padding:13px 10px;margin-top:8px}
+.directory .toolbar {align-items:end;flex-wrap:wrap}.toolbar label:first-child{flex:2;min-width:170px}.toolbar label{flex:1}.toolbar svg{display:inline;margin-right:5px}
+.directory .row {width:100%;background:white;padding:13px 0;border-radius:0;border-top:1px solid #e3ebe5;text-align:left;color:inherit}.row div:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.directory small,.directory dt {display:block;color:#61746b;font-size:12px}.directory dd{font-weight:700}
+.directory .controls {margin:14px 0;flex-wrap:wrap}.directory p{margin:14px 0}.directory p[role=alert]{color:#953d26}
+@media(max-width:580px){.directory form{grid-template-columns:1fr}.directory .toolbar label:first-child{flex-basis:100%}.directory .row{gap:6px;font-size:13px}.directory header span{max-width:48%;overflow-wrap:anywhere}}
+.directory .member-line {display:flex;align-items:center;gap:8px;border-top:1px solid #e3ebe5}
+.directory .member-line .row {min-width:0;flex:1;border:0}
+.directory .member-line>a {flex:none;padding:8px;border-radius:8px;color:#11543f;background:#e8f4ed;font-weight:700;font-size:13px}

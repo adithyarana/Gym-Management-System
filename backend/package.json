@@ -1,0 +1,35 @@
+{
+  "name": "gym-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "admin:create": "node src/admin.ts",
+    "dev": "nodemon --watch src --ext ts --exec node src/server.ts",
+    "build": "prisma generate && tsc",
+    "start": "node dist/server.js",
+    "db:deploy": "prisma migrate deploy",
+    "db:generate": "prisma generate",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.2",
+    "bcryptjs": "^3.0.3",
+    "cookie": "^1.1.1",
+    "csv-parse": "^7.0.3",
+    "dotenv": "16.6.1",
+    "exceljs": "^4.4.0",
+    "express": "5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "jose": "^6.3.1",
+    "node-cron": "^4.6.2",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "24.10.13",
+    "@types/yauzl": "^3.4.0",
+    "nodemon": "^3.1.11",
+    "prisma": "6.19.2",
+    "typescript": "5.9.3"
+  }
+}

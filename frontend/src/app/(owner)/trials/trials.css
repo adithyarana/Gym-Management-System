@@ -1,0 +1,9 @@
+.trials h2{font-size:21px;font-weight:800}
+.trials section{margin-top:18px}
+.trials .join-card,.trials article,.trials .join-card form{display:flex;align-items:center;gap:18px}
+.trials article{justify-content:space-between;border-top:1px solid #dee7df;padding:16px 0;flex-wrap:wrap;overflow-wrap:anywhere}
+.trials .join-card form{margin:15px 0 6px;align-items:end}
+.trials .join-card input{width:95px;padding:8px}
+.trials .toolbar{margin:18px 0}
+.trials .join-card img{flex:none;max-width:100%}
+@media(max-width:620px){.trials .join-card{flex-direction:column;gap:4px}}

@@ -1,0 +1,101 @@
+.owner-shell {
+  min-height:100svh;
+  display:grid;
+  grid-template-columns:210px minmax(0,1fr);
+  background:#f4f7f4;
+  font-family:'Manrope Variable',sans-serif;
+}
+.owner-sidebar {
+  position:sticky;
+  top:0;
+  height:100dvh;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  padding:25px 15px 14px;
+  background:#10372f;
+  color:#d4e6df;
+}
+.owner-brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 8px;
+  margin-bottom:36px;
+  color:white;
+  font-size:25px;
+  font-weight:800;
+  letter-spacing:-1px;
+}
+.owner-brand svg {flex:none;background:#c6f58f;color:#10372f;border-radius:10px;padding:6px}
+.owner-sidebar nav {display:grid;gap:5px}
+.owner-sidebar nav a,.owner-account {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  padding:10px;
+  border-radius:9px;
+  text-align:left;
+  font-size:14px;
+  font-weight:700;
+}
+.owner-sidebar nav svg,.owner-account svg {flex:none}
+.owner-sidebar nav a:hover,.owner-account:hover {background:#235043}
+.owner-sidebar nav [aria-current="page"] {background:#c6f58f;color:#163d30}
+.owner-account {margin-top:auto}
+.owner-sidebar :focus-visible {outline:2px solid #88cbf8;outline-offset:-2px}
+.owner-account-dialog {
+  width:min(90vw,430px);
+  margin:auto;
+  padding:20px;
+  border-radius:16px;
+  background:white;
+  color:#19382f;
+}
+.owner-account-dialog::backdrop {background:#0b221bb3}
+.owner-account-title {display:flex;align-items:center;justify-content:space-between;font-weight:800}
+.owner-account-dialog dl {margin:14px 0;overflow-wrap:anywhere}
+.owner-account-dialog dl div {padding:8px 0;border-bottom:1px solid #e0e8e3}
+.owner-account-dialog dt {font-size:12px;color:#576f65}
+.owner-content {min-width:0}
+@media(max-width:1050px) {
+  .owner-shell {grid-template-columns:62px minmax(0,1fr)}
+  .owner-sidebar {padding:14px 7px}
+  .owner-sidebar nav a,.owner-account,.owner-brand {justify-content:center;padding:7px}
+  .owner-sidebar nav span,.owner-account span,.owner-brand span {display:none}
+  .owner-brand {margin-bottom:20px}
+}
+.owner-mobile-bar {display:none}
+.owner-drawer {
+  inset:0 auto 0 0; margin:0; width:min(82vw,310px); max-width:none;
+  height:100dvh; max-height:none; padding:0; border:0; background:#10372f;
+  border-radius:0 20px 20px 0;
+}
+.owner-drawer::backdrop {background:rgb(8 29 23 / 54%)}
+body:has(.owner-drawer[open]) {overflow:hidden}
+@media (max-width:700px) {
+  .owner-shell {display:block}
+  .owner-desktop-nav {display:none}
+  .owner-mobile-bar {
+    display:flex; position:sticky; top:0; z-index:5; align-items:center; gap:12px;
+    padding:8px 16px; padding-top:max(8px,env(safe-area-inset-top));
+    background:#10372f; color:white; box-shadow:0 2px 8px #12392c22;
+  }
+  .owner-mobile-bar span {font-weight:750;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .owner-mobile-bar button,.drawer-heading button {
+    display:grid;place-items:center;flex:none;width:44px;height:44px;
+    border-radius:12px;background:#ffffff12;color:white;
+  }
+  .owner-mobile-bar .app-mark {margin-left:auto;flex:none;padding:7px;border-radius:11px;background:#c6f58f;color:#10372f}
+  .owner-drawer .owner-sidebar {position:static;padding:18px 14px max(16px,env(safe-area-inset-bottom))}
+  .drawer-heading {display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+  .drawer-heading .owner-brand {margin:0}
+  .owner-drawer nav span,.owner-drawer .owner-account span,.owner-drawer .owner-brand span {display:inline}
+  .owner-drawer nav a,.owner-drawer .owner-account {justify-content:flex-start;gap:14px;min-height:48px;padding:12px}
+  .owner-drawer nav a[aria-current="page"] {background:#c6f58f;color:#163d30}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .owner-drawer[open] {animation:owner-menu-enter .18s ease-out}
+  @keyframes owner-menu-enter {from {transform:translateX(-100%)} to {transform:translateX(0)}}
+}

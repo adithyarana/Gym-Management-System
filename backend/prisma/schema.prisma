@@ -1,0 +1,185 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  GYM_OWNER
+}
+
+model Gym {
+  reminderSettings ReminderSettings?
+  joinCode String @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("join_code")
+  members Member[]
+  plans MembershipPlan[]
+  id        String       @id @default(uuid()) @db.Uuid @map("gym_id")
+  name      String
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  users     User[]
+  settings  GymSettings?
+
+  @@map("gyms")
+}
+
+model User {
+  sessions     Session[]
+  id           String   @id @default(uuid()) @db.Uuid @map("user_id")
+  gymId        String?  @map("gym_id") @db.Uuid
+  gym          Gym?     @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([gymId])
+  @@map("users")
+}
+
+model GymSettings {
+  gymId     String @id @map("gym_id") @db.Uuid
+  gym       Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  trialDays Int    @default(2) @map("trial_days")
+
+  @@map("gym_settings")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model Member {
+  reminders Reminder[]
+  trial Trial?
+  consent WhatsappConsent?
+  payments Payment[]
+  id String @id @default(uuid()) @db.Uuid
+  gymId String @map("gym_id") @db.Uuid
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name String
+  mobile String @db.VarChar(10)
+  active Boolean @default(true)
+  membership Membership?
+  @@unique([gymId, mobile])
+  @@unique([gymId, id])
+  @@map("members")
+}
+
+model MembershipPlan {
+  id String @id @default(uuid()) @db.Uuid
+  gymId String @map("gym_id") @db.Uuid
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  name String
+  months Int
+  fee Decimal @db.Decimal(10,2)
+  memberships Membership[]
+  @@unique([gymId, name])
+  @@unique([gymId, id])
+  @@map("membership_plans")
+}
+
+model Membership {
+  memberId String @id @map("member_id") @db.Uuid
+  gymId String @map("gym_id") @db.Uuid
+  planId String @map("plan_id") @db.Uuid
+  member Member @relation(fields: [gymId, memberId], references: [gymId, id], onDelete: Cascade)
+  plan MembershipPlan @relation(fields: [gymId, planId], references: [gymId, id], onDelete: Restrict)
+  fee Decimal @db.Decimal(10,2)
+  joined DateTime @db.Date
+  due DateTime @db.Date
+  @@unique([gymId, memberId])
+  @@index([gymId, due])
+  @@map("memberships")
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+}
+
+model Payment {
+  id        String @id @default(uuid()) @db.Uuid
+  gymId     String @map("gym_id") @db.Uuid
+  memberId  String @map("member_id") @db.Uuid
+  member    Member @relation(fields: [gymId, memberId], references: [gymId, id], onDelete: Restrict)
+  amount    Decimal @db.Decimal(10,2)
+  method    PaymentMethod
+  paidOn    DateTime @map("paid_on") @db.Date
+  renewal   DateTime @db.Date
+  nextDue   DateTime @map("next_due") @db.Date
+  planName  String @map("plan_name")
+  reference String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@unique([gymId, memberId, renewal])
+  @@index([gymId, paidOn])
+  @@map("payments")
+}
+
+model Trial {
+  memberId String @id @map("member_id") @db.Uuid
+  member Member @relation(fields:[memberId], references:[id], onDelete:Cascade)
+  start DateTime @db.Date
+  end DateTime @db.Date
+  convertedAt DateTime? @map("converted_at") @db.Timestamptz
+  @@map("trials")
+}
+
+model WhatsappConsent {
+  memberId String @id @map("member_id") @db.Uuid
+  member Member @relation(fields:[memberId], references:[id], onDelete:Cascade)
+  optedIn Boolean @map("opted_in")
+  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz
+  @@map("whatsapp_consents")
+}
+
+model ReminderSettings {
+  gymId String @id @db.Uuid @map("gym_id")
+  gym Gym @relation(fields:[gymId],references:[id],onDelete:Cascade)
+  enabled Boolean @default(false)
+  qr String?
+  @@map("reminder_settings")
+}
+
+enum ReminderState {
+  SENDING
+  ACCEPTED
+  DELIVERED
+  FAILED
+  UNKNOWN
+  SKIPPED
+}
+
+enum ReminderKind {
+  TRIAL
+  RENEWAL
+}
+
+model Reminder {
+  id String @id @default(uuid()) @db.Uuid
+  gymId String @db.Uuid @map("gym_id")
+  memberId String @db.Uuid @map("member_id")
+  member Member @relation(fields:[gymId,memberId],references:[gymId,id],onDelete:Cascade)
+  kind ReminderKind
+  eventDate DateTime @db.Date @map("event_date")
+  state ReminderState @default(SENDING)
+  providerId String? @unique @map("provider_id")
+  reason String?
+  attempts Int @default(1)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@unique([gymId,memberId,kind,eventDate])
+  @@index([state,updatedAt])
+  @@map("reminder_logs")
+}
