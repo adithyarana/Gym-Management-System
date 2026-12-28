@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { FileSpreadsheet, MessageCircle, CalendarClock, CircleAlert, Dumbbell, LayoutGrid, Menu, Settings2, Timer, Users, Wallet, X } from "lucide-react";
+import { FileSpreadsheet, MessageCircle, CalendarClock, CircleAlert, Dumbbell, House, Ellipsis, QrCode, Search, Settings2, Timer, Users, Wallet, X } from "lucide-react";
 import type { Gym } from "../../services/session";
 import { AccountAction } from "../actions";
 
 const links = [
-  { label:"Dashboard", path:"/dashboard", icon:LayoutGrid },
+  { label:"Dashboard", path:"/dashboard", icon:House },
   { label:"Members", path:"/members", icon:Users },
   { label:"Trials", path:"/trials", icon:Timer },
   { label:"Payments", path:"/payments", icon:Wallet },
@@ -26,51 +26,44 @@ export default function OwnerSidebar({ gym, email }: { gym:Gym; email:string }) 
   const drawer = useRef<HTMLDialogElement>(null);
   const [expanded, setExpanded] = useState(false);
   const closeMenu = () => drawer.current?.close();
-  useEffect(()=>{
-    const desktop = window.matchMedia("(min-width: 701px)");
-    const onResize = () => { if(desktop.matches) closeMenu(); };
-    desktop.addEventListener("change",onResize);
-    return () => desktop.removeEventListener("change",onResize);
-  },[]);
-  useEffect(()=>{ closeMenu(); },[pathname,filter]);
+  const qrView = useSearchParams().get("view") === "qr" && pathname === "/trials";
+  useEffect(()=>{ closeMenu(); },[pathname,filter,qrView]);
 
-  const navigation = (<>    <nav aria-label="Owner navigation">
-      {links.map(({ label, path, filter:targetFilter, icon:Icon }) => {
-        const active = pathname === path && (path !== "/members" ||
-          (targetFilter ? filter === targetFilter : filter !== "Upcoming" && filter !== "Overdue"));
-        return <Link onClick={closeMenu} key={label} href={targetFilter ? path + "?filter=" + targetFilter : path}
-          aria-current={active ? "page" : undefined} aria-label={label} title={label}>
-          <Icon size={20} aria-hidden="true"/><span>{label}</span>
+  const tabs = [
+    {label:"Home",href:"/dashboard",icon:House},
+    {label:"Members",href:"/members",icon:Users},
+    {label:"Join QR",href:"/trials?view=qr#join-code",icon:QrCode},
+    {label:"Payments",href:"/payments",icon:Wallet}
+  ];
+  const moreActive = !qrView && !tabs.some(tab=>tab.href===pathname);
+  return <>
+    <header className="owner-top">
+      <Link href="/dashboard" className="owner-identity"><Dumbbell aria-hidden="true"/><span>{gym.name}</span></Link>
+      <Link className="owner-search" href="/members" aria-label="Find a member"><Search size={18}/> Find a member</Link>
+      <button className="account-chip" aria-label="Gym account" onClick={()=>dialog.current?.showModal()}><Settings2 size={20}/></button>
+    </header>
+    <nav className="owner-dock" aria-label="Main navigation">
+      {tabs.map(({label,href,icon:Icon})=>{
+        const current=label==="Join QR"?qrView:pathname===href;
+        return <Link key={label} href={href} aria-current={current?"page":undefined}>
+          <i><Icon size={21}/></i>{label}
         </Link>;
       })}
+      <button aria-haspopup="dialog" aria-controls="owner-menu" aria-expanded={expanded} data-current={moreActive||expanded}
+        onClick={()=>{drawer.current?.showModal();setExpanded(true)}}><i><Ellipsis size={22}/></i>More</button>
     </nav>
-    <button className="owner-account" aria-label="Gym account" onClick={()=>{
-      closeMenu();
-      dialog.current?.showModal();
-    }}>
-      <Settings2 size={20} aria-hidden="true"/><span>Account</span>
-    </button>
-  </>);
-
-  return <>
-    <header className="owner-mobile-bar">
-      <button type="button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="owner-menu" aria-expanded={expanded}
-        onClick={()=>{drawer.current?.showModal();setExpanded(true);}}><Menu size={23}/></button>
-      <span>{gym.name}</span><Dumbbell className="app-mark" size={35} aria-hidden="true"/>
-    </header>
-    <aside className="owner-sidebar owner-desktop-nav">
-      <Link href="/dashboard" className="owner-brand" aria-label="Gym Desk home">
-        <Dumbbell size={36} aria-hidden="true"/><span>Gym Desk</span>
-      </Link>
-      {navigation}
-    </aside>
-    <dialog className="owner-drawer" id="owner-menu" ref={drawer} aria-label="Navigation menu" onClose={()=>setExpanded(false)}
-      onClick={e=>{if(e.target===drawer.current) closeMenu();}}>
-      <div className="owner-sidebar">
-        <div className="drawer-heading"><div className="owner-brand"><Dumbbell size={36}/><span>Gym Desk</span></div>
-          <button autoFocus onClick={closeMenu} aria-label="Close navigation"><X size={20}/></button>
+    <dialog className="owner-drawer" id="owner-menu" ref={drawer} aria-labelledby="menu-heading" onClose={()=>setExpanded(false)}
+      onClick={e=>{if(e.target===drawer.current)closeMenu()}}>
+      <div className="menu-inner">
+        <div className="drawer-heading"><h2 id="menu-heading">Gym menu</h2>
+          <button autoFocus onClick={closeMenu} aria-label="Close menu"><X size={20}/></button>
         </div>
-        {navigation}
+        <nav aria-label="Gym tools">
+          {links.map(({label,path,filter:target,icon:Icon})=><Link key={label} href={target?path+"?filter="+target:path}
+            aria-current={pathname===path && !qrView && (target?filter===target:path!=="/members"||!filter)?"page":undefined}
+            onClick={closeMenu}><Icon size={20}/>{label}</Link>)}
+        </nav>
+        <button className="menu-account" onClick={()=>{closeMenu();dialog.current?.showModal()}}><Settings2 size={18}/> Gym account</button>
       </div>
     </dialog>
     <dialog className="owner-account-dialog" ref={dialog} aria-labelledby="owner-account-heading">

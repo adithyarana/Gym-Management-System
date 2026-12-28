@@ -1,7 +1,7 @@
 "use client";
 import {Consent} from "../reminders/consent";
 import { useState } from "react";
-import { ArrowLeft, Download } from "lucide-react";
+import { ArrowLeft, Download, Eye, Settings2 } from "lucide-react";
 import { submit } from "../../actions";
 import type { Gym } from "../../../services/session";
 import {day,nextDue,rupees,type Plan} from "../members/types";
@@ -51,13 +51,18 @@ export default function TrialList({gym,trials,plans,image,url,today}:{
       </form>
     </section> : <>
       <h1>Free trials</h1>
-      <section className="dir-card join-card">
-        <img src={image} alt={"Scan to join "+gym.name} width={192} height={192}/>
-        <div><h2>Scan to join</h2>
-          <p>New members can scan this code at reception to register.</p>
-          <div className="controls"><a className="cta rounded-xl" href={image} download="scan-to-join.png"><Download size={16}/>Download QR</a>
-          <a href={url} target="_blank" rel="noreferrer">Open form ↗</a></div>
-          {url.includes("localhost") && <small>Local preview only. Set JOIN_BASE_URL to a phone-accessible address before printing.</small>}
+      <section className="dir-card join-card" id="join-code" aria-labelledby="join-heading">
+        <div className="qr-poster">
+          <span>{gym.name}</span><h2 id="join-heading">Scan to join</h2>
+          <img src={image} alt={"Registration QR for "+gym.name} width={240} height={240}/>
+          <p>Open your phone camera to start your free trial.</p>
+        </div>
+        <div className="qr-tools"><h2>Registration QR</h2>
+          <p>Show this code at reception or download it to print for your gym.</p>
+          <div className="controls"><a className="cta rounded-xl" href={image} download="scan-to-join.png"><Download size={17}/>Download QR</a>
+          <a className="preview-form" href={"/join/"+gym.joinCode}><Eye size={16}/>Preview form</a></div>
+          {["localhost","127.0.0.1"].includes(new URL(url).hostname) && <small className="local-qr-note">Local preview. Set a phone-accessible join address before sharing or printing this QR.</small>}
+          <details><summary><Settings2 size={16}/>Trial duration</summary>
           <form onSubmit={async e=>{
             e.preventDefault();
             const trialDays=Number(new FormData(e.currentTarget).get("days"));
@@ -67,7 +72,7 @@ export default function TrialList({gym,trials,plans,image,url,today}:{
           }}>
             <label>Free days<input type="number" name="days" min="1" max="365" required defaultValue={gym.settings?.trialDays??2}/></label>
             <button disabled={busy}>Save duration</button>
-          </form><small role="status">{notice}</small>
+          </form><small role="status">{notice}</small></details>
         </div>
       </section>
       <section className="dir-card"><h2>Trial registrations</h2>

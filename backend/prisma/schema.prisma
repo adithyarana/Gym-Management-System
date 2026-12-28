@@ -13,6 +13,8 @@ enum Role {
 }
 
 model Gym {
+  subscription GymSubscription?
+  subscriptionPayments SubscriptionPayment[]
   reminderSettings ReminderSettings?
   joinCode String @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid @map("join_code")
   members Member[]
@@ -182,4 +184,38 @@ model Reminder {
   @@unique([gymId,memberId,kind,eventDate])
   @@index([state,updatedAt])
   @@map("reminder_logs")
+}
+
+model GymSubscription {
+  gymId String @id @map("gym_id") @db.Uuid
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  startsOn DateTime @map("starts_on") @db.Date
+  endsOn DateTime @map("ends_on") @db.Date
+  revision Int @default(1)
+  @@map("gym_subscriptions")
+}
+
+model SubscriptionPayment {
+  id String @id @default(uuid()) @db.Uuid
+  gymId String @map("gym_id") @db.Uuid
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  requestId String @db.Uuid @map("request_id")
+  amount Decimal @db.Decimal(10,2)
+  method PaymentMethod
+  paidOn DateTime @map("paid_on") @db.Date
+  periodStart DateTime @map("period_start") @db.Date
+  periodEnd DateTime @map("period_end") @db.Date
+  reference String?
+  recordedBy String @map("recorded_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  @@unique([gymId,requestId])
+  @@unique([gymId,periodStart])
+  @@index([paidOn])
+  @@map("subscription_payments")
+}
+
+model PlatformPaymentSettings {
+  id Int @id
+  qr Bytes
+  @@map("platform_payment_settings")
 }

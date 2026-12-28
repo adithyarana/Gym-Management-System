@@ -1,3 +1,4 @@
+import {subscriptionAccess} from "./subscriptions.ts";
 import cron from "node-cron";
 import { Prisma, type PrismaClient, type Reminder, type ReminderKind } from "@prisma/client";
 
@@ -15,8 +16,8 @@ export function eventDay(kind:ReminderKind,now=new Date()) {
   date.setUTCDate(date.getUTCDate()+(kind==="TRIAL"?-1:2));
   return date;
 }
-function eligible(kind:ReminderKind, eventDate:Date):Prisma.MemberWhereInput {
-  return {active:true, gym:{active:true,reminderSettings:{enabled:true}}, consent:{optedIn:true},
+function eligible(kind:ReminderKind, eventDate:Date,now:Date):Prisma.MemberWhereInput {
+  return {active:true, gym:{...subscriptionAccess(now),reminderSettings:{enabled:true}}, consent:{optedIn:true},
     ...(kind==="TRIAL" ? {trial:{end:eventDate,convertedAt:null},membership:null,payments:{none:{}}}
       : {membership:{due:eventDate},payments:{none:{renewal:eventDate}}})};
 }
@@ -31,7 +32,7 @@ async function dispatch(db:PrismaClient,log:Reminder,cfg:Config,send:typeof fetc
   const finish=(state:"SKIPPED"|"FAILED"|"UNKNOWN",reason:string)=>db.reminder.updateMany({
     where:{id:log.id,state:"SENDING",attempts:log.attempts},data:{state,reason}
   });
-  const lookup=()=>db.member.findFirst({where:{id:log.memberId,gymId:log.gymId,...eligible(log.kind,log.eventDate)},
+  const lookup=()=>db.member.findFirst({where:{id:log.memberId,gymId:log.gymId,...eligible(log.kind,log.eventDate,now())},
     include:{membership:true,gym:{include:{reminderSettings:true}}}});
   const current=()=>eventDay(log.kind,now()).getTime()===log.eventDate.getTime();
   let member=await lookup();
@@ -82,7 +83,7 @@ export async function runReminders(db:PrismaClient,cfg=configuration(),send=fetc
     data:{state:"UNKNOWN",reason:"Processing interrupted. Check Meta for delivery."}});
   for(const kind of ["TRIAL","RENEWAL"] as const) {
     const eventDate=eventDay(kind,now());
-    const members=await db.member.findMany({where:eligible(kind,eventDate),select:{id:true,gymId:true}});
+    const members=await db.member.findMany({where:eligible(kind,eventDate,now()),select:{id:true,gymId:true}});
     for(const member of members) {
       let log:Reminder;
       try {log=await db.reminder.create({data:{kind,eventDate,memberId:member.id,gymId:member.gymId}});}

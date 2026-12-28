@@ -5,6 +5,7 @@ export function createApp(checkDatabase: () => Promise<void>, routes?: Router, w
   const app = express();
   app.disable("x-powered-by");
   if(webhook) app.use("/api/whatsapp/webhook",webhook);
+  app.use("/api/admin/payment-qr",express.json({limit:"1450kb"}));
   app.use("/api/owner/import",express.json({limit:"3mb"}));
   app.use("/api/owner/reminders",express.json({limit:"1450kb"}));
   app.use(express.json({ limit: "100kb" }));

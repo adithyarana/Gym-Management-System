@@ -1,3 +1,4 @@
+import {subscriptionAccess} from "./subscriptions.ts";
 import { Router } from "express";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { rateLimit } from "express-rate-limit";
@@ -16,8 +17,8 @@ export function publicJoin(db:PrismaClient) {
   router.route("/:code").get(join).post(join);
   async function join(req:import("express").Request,res:import("express").Response) {
     const code=String(req.params.code);
-    const gym=uuid.test(code) && await db.gym.findUnique({
-      where:{joinCode:code,active:true}, select:{id:true,name:true,settings:true}
+    const gym=uuid.test(code) && await db.gym.findFirst({
+      where:{...subscriptionAccess(),joinCode:code}, select:{id:true,name:true,settings:true}
     });
     if(!gym) return void res.status(404).json({error:"Registration unavailable."});
     const dates=trialDates(today(),gym.settings?.trialDays??2);

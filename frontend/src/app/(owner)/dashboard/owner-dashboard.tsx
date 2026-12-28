@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
-import { ArrowRight, Bell, CalendarDays, CalendarClock, CircleAlert, Plus, Search, Timer, Users, X, type LucideIcon } from "lucide-react";
+import { QrCode, ArrowRight, Bell, CalendarDays, CalendarClock, CircleAlert, Plus, Search, Timer, Users, X, type LucideIcon } from "lucide-react";
 import { readableDate, methodLabel, totalReceived, type Receipt } from "../payments/types";
 import { dueDays, type MemberRecord } from "../members/types";
 import type { Gym } from "../../../services/session";
@@ -29,7 +29,7 @@ function Rows({ rows, today }: { rows: LiveRow[]; today: string }) {
   })}</ul>;
 }
 
-export default function OwnerDashboard({ gym, today, records, receipts, trials }: { trials:Trial[]; receipts:Receipt[]; records:MemberRecord[]; gym: Gym; today: string }) {
+export default function OwnerDashboard({ subscriptionCard, gym, today, records, receipts, trials }: { subscriptionCard:React.ReactNode; trials:Trial[]; receipts:Receipt[]; records:MemberRecord[]; gym: Gym; today: string }) {
   const router = useRouter();
   const [panel, setPanel] = useState("");
   const [query, setQuery] = useState("");
@@ -70,20 +70,19 @@ export default function OwnerDashboard({ gym, today, records, receipts, trials }
     // Focus once per panel, preserving input focus while searching.
   },[panel]);
   return <div className="desk">
-      <header>
-        <button className="search" aria-label="Search members" onClick={()=>open("Search members")}><Search size={18}/><span>Search members...</span></button>
-        <button className="bell" aria-label="Needs attention" onClick={()=>open("Needs attention")}><Bell size={21}/></button>
-        <div className="profile">
-          <span className="avatar">{initials(gym.name)}</span>
-          <div><b>{gym.name}</b><small>Gym owner</small></div>
-        </div>
-      </header>
       <main>
         <div className="between intro">
           <div><div className="title"><h1>Dashboard</h1></div>
             <p><CalendarDays size={15}/>{dateLabel(today,0,true)}</p>
           </div>
-          <div className="flex flex-wrap justify-end gap-2"><a href="/trials" className="self-center font-bold text-emerald-800">Join QR</a><button className="add" onClick={()=>open("Add member")}><Plus size={19}/>Add member</button></div>
+          <button className="attention-button" aria-label="View follow-ups" onClick={()=>open("Needs attention")}><Bell size={20}/></button>
+        </div>
+        <div className="dashboard-actions">
+          <a className="join-action" href="/trials?view=qr#join-code">
+            <span className="qr-tile"><QrCode size={32}/></span><div><strong>Show join QR</strong><small>Let a new member scan to register</small></div><ArrowRight size={20}/>
+          </a>
+          <button className="add" onClick={()=>open("Add member")}><Plus size={18}/>Add member</button>
+          <a className="record-action" href="/members?view=pay">Record payment <ArrowRight size={16}/></a>
         </div>
         <div className="stats">
           {stats.map(([label,Icon,count,view],i)=><button key={label} className={"box stat s"+i} onClick={()=>open(view)}>
@@ -108,6 +107,7 @@ export default function OwnerDashboard({ gym, today, records, receipts, trials }
             <a className="text-emerald-800 font-bold" href="/members?view=pay">Mark paid →</a>
           </section>
         </div>
+        {subscriptionCard}
       </main>
     <dialog ref={dialog} aria-labelledby="panel-title" onClose={()=>setPanel("")} onClick={e=>{if(e.target === dialog.current) dialog.current.close();}}>
       <div className="inside">

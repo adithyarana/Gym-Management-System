@@ -79,3 +79,12 @@
  .desk .person{font-size:12px;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}.desk .person .avatar{width:28px;height:28px;font-size:10px}.desk .tag{padding:3px 5px;font-size:9px}
  .desk .chart-total small{font-size:10px}.desk .ticks{font-size:9px}.desk .tabs button{padding:7px}
 }
+.desk .attention-button{width:44px;height:44px;border:1px solid var(--line);border-radius:14px;background:white;justify-content:center}
+.dashboard-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;margin:18px 0}
+.desk .join-action{display:flex;align-items:center;gap:14px;border-radius:18px;background:linear-gradient(110deg,#103e33,#20644f);color:white;padding:17px}
+.join-action .qr-tile{display:grid;place-items:center;flex:none;width:50px;height:50px;border-radius:14px;background:#d2f4a5;color:#123b30}
+.join-action strong{display:block;font-size:19px;letter-spacing:-.03em}
+.desk .join-action small{color:#dfefe6}.join-action>svg{margin-left:auto;flex:none}
+.desk .record-action{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #c8d9d0;background:white;color:#18533f;border-radius:10px;padding:12px;font-weight:750}
+.desk main>section:last-child{margin-top:18px}
+@media(max-width:700px){.dashboard-actions{grid-template-columns:1fr 1fr;gap:8px}.join-action{grid-column:1/-1}.dashboard-actions>.add,.dashboard-actions>.record-action{min-height:44px;font-size:13px}}

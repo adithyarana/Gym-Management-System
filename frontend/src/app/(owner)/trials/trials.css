@@ -7,3 +7,13 @@
 .trials .toolbar{margin:18px 0}
 .trials .join-card img{flex:none;max-width:100%}
 @media(max-width:620px){.trials .join-card{flex-direction:column;gap:4px}}
+.trials .join-card{display:grid;grid-template-columns:minmax(220px, .9fr) minmax(0,1fr);gap:clamp(16px,4vw,34px);scroll-margin-top:14px}
+.qr-poster{display:grid;justify-items:center;text-align:center;background:#103e32;color:#fff;border-radius:18px;padding:20px 16px;min-width:0}
+.qr-poster span{color:#d5f4a4;font-size:14px;font-weight:750;overflow-wrap:anywhere}
+.trials .qr-poster h2{font-size:30px;letter-spacing:-.055em;margin:2px 0 14px}
+.trials .qr-poster img{width:min(100%,240px);height:auto;aspect-ratio:1;border-radius:10px}
+.trials .qr-poster p{font-size:13px;max-width:25ch;margin:12px 0 0}
+.qr-tools .preview-form,.qr-tools summary{display:flex;align-items:center;gap:8px;font-weight:700;min-height:44px;color:#1b624b}
+.qr-tools details{border-top:1px solid #dce7df;margin-top:12px}.qr-tools summary{cursor:pointer}
+.qr-tools .local-qr-note{background:#fff7e3;color:#725a26;padding:9px 12px;border-radius:9px}
+@media(max-width:650px){.trials .join-card{grid-template-columns:minmax(0,1fr);gap:16px}}

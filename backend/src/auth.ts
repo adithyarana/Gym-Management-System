@@ -1,3 +1,5 @@
+import {qrType} from "./reminders.ts";
+import {subscriptionRoutes,withinSubscription} from "./subscriptions.ts";
 import {adminReminders,reminderSettings} from "./reminder-routes.ts";
 import { publicJoin } from "./trials.ts";
 import { memberRoutes } from "./members.ts";
@@ -11,12 +13,12 @@ import { emailAddress, validPassword, passwordHash } from "./credentials.ts";
 
 const lifetime = 8 * 60 * 60;
 const cookie = "gym_session";
-const gymFields = { joinCode:true, id: true, name: true, active: true, settings: true };
+const gymFields = { subscription:true, joinCode:true, id: true, name: true, active: true, settings: true };
 const identity = { id: true, role: true, email: true, active: true, gymId: true, gym: { select: gymFields } };
 type Identity = Prisma.UserGetPayload<{ select: typeof identity }>;
 
 function enabled(user: Identity) {
-  return user.active && (user.role === "SUPER_ADMIN" || user.gym?.active === true);
+  return user.active && (user.role === "SUPER_ADMIN" || (user.gym?.active === true && withinSubscription(user.gym.subscription)));
 }
 
 export function authRoutes(db: PrismaClient, secret: string) {
@@ -110,10 +112,25 @@ export function authRoutes(db: PrismaClient, secret: string) {
     res.json(user.gym);
   });
 
+  router.get("/subscription/payment-qr", authorize(), async (_req, res) => {
+    const settings = await db.platformPaymentSettings.findUnique({where:{id:1}});
+    const image = settings && Buffer.from(settings.qr);
+    res.json({image: image ? `data:${qrType(image)};base64,${image.toString("base64")}` : null});
+  });
   router.use("/join",publicJoin(db));
   router.use("/owner", authorize("GYM_OWNER"), reminderSettings(db), memberRoutes(db));
   router.use("/admin", authorize("SUPER_ADMIN"));
+  router.put("/admin/payment-qr", async (req, res) => {
+    const data = req.body?.qr;
+    const image = typeof data === "string" ? Buffer.from(data, "base64") : null;
+    if (!image || image.length > 1024 * 1024 || !qrType(image)) {
+      return void res.status(400).json({error:"Choose a PNG or JPEG up to 1 MB."});
+    }
+    await db.platformPaymentSettings.upsert({where:{id:1}, create:{id:1,qr:image}, update:{qr:image}});
+    res.json({saved:true});
+  });
   router.use("/admin/reminders",adminReminders(db));
+  router.use("/admin/subscriptions",subscriptionRoutes(db));
   const listing = { ...gymFields, users: { select: { email: true } } };
   router.get("/admin/gyms", async (_req, res) => {
     res.json(await db.gym.findMany({ select: listing, orderBy: { createdAt: "desc" } }));
